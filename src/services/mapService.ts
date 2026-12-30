@@ -7,7 +7,7 @@ export type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
 export type Camera = { x: number; y: number; span: number }
 type Tile = { x: number; y: number; lines: Path2D[] }
 const styles = [
-  ['#14293a', '#1e1d1a', '#b07ea8', '#e8941c', 'grayscale(.72) brightness(.58) contrast(1.18) sepia(.18)'],
+  ['#14293a', '#1e1d1a', '#9a6e93', '#6b4416', 'grayscale(.72) brightness(.58) contrast(1.18) sepia(.18)'],
   ['#061021', '#193447', '#426682', '#5d7a80', 'none'],
   ['#0a171c', '#25433d', '#61887d', '#8d927b', 'hue-rotate(-35deg) saturate(.72)'],
   ['#0a1c34', '#2d4a33', '#669986', '#b6ac88', 'brightness(1.48) hue-rotate(-45deg)'],
@@ -128,12 +128,13 @@ export function background(
   const osm = idx === 0
   const light = idx === 4 || idx === 6
   const neon = idx === 5
+  const pad = streets.length ? 1.4 : 1.6
   const layer =
     typeof OffscreenCanvas === 'function'
-      ? new OffscreenCanvas(Math.ceil(w * 1.6), Math.ceil(h * 1.6))
+      ? new OffscreenCanvas(Math.ceil(w * pad), Math.ceil(h * pad))
       : document.createElement('canvas')
-  layer.width = Math.ceil(w * 1.6)
-  layer.height = Math.ceil(h * 1.6)
+  layer.width = Math.ceil(w * pad)
+  layer.height = Math.ceil(h * pad)
   const ctx = layer.getContext('2d', { alpha: false }) as Ctx
   let old: Camera | undefined
   function paint(cam: Camera) {
@@ -201,7 +202,7 @@ export function background(
         ctx.strokeStyle =
           k === 6
             ? osm
-              ? '#785028'
+              ? '#4a321a'
               : light
                 ? '#ffffff'
                 : neon
@@ -209,7 +210,7 @@ export function background(
                   : '#607f8d'
             : k === 2
               ? osm
-                ? '#e8941c'
+                ? '#6b4416'
                 : vector
                   ? light
                     ? '#d1a45d'
@@ -222,23 +223,23 @@ export function background(
                   ? '#27719c'
                   : '#277fa2'
                 : k === 4 && osm
-                  ? '#a87aa2'
+                  ? '#9a6e93'
                   : border
         ctx.globalAlpha =
           k === 6
-            ? vector * (osm ? 0.62 + 0.28 * local : 0.38 + 0.34 * local)
+            ? vector * (osm ? 0.42 + 0.18 * local : 0.38 + 0.34 * local)
             : k >= 2
               ? osm && k === 2
-                ? Math.min(0.95, 0.28 + 1.6 / span + 0.28 * vector)
+                ? Math.min(0.62, 0.22 + 1.0 / span + 0.18 * vector)
                 : Math.min(0.82, 0.05 + 1.4 / span + 0.22 * vector)
               : osm
-                ? 0.78
+                ? 0.68
                 : 0.76
         if (osm && k === 2 && local > 0.05) {
           ctx.save()
           ctx.strokeStyle = '#141210'
-          ctx.lineWidth = unit * (local * 3.5 + (1 - local) * 2.1)
-          ctx.globalAlpha = vector * (0.55 + local * 0.35)
+          ctx.lineWidth = unit * (local * 2.4 + (1 - local) * 1.6)
+          ctx.globalAlpha = vector * (0.4 + local * 0.25)
           for (const tile of lines) ctx.stroke(tile.lines[k])
           ctx.restore()
         }
@@ -273,7 +274,7 @@ export function background(
         }
         ctx.restore()
       }
-      if (streets.length && span < 2.5) {
+      if (streets.length && span < 25) {
         drawStreets(ctx, streets, center, y, l, r, unit, idx, land, sea)
       }
     }
@@ -284,8 +285,8 @@ export function background(
     if (
       !old ||
       (exact && (old.x !== cam.x || old.y !== cam.y || old.span !== cam.span)) ||
-      scale > (cam.span < 36 ? 1.06 : 1.15) ||
-      scale < 0.84 ||
+      scale > (streets.length ? 1.04 : cam.span < 36 ? 1.025 : 1.08) ||
+      scale < (streets.length ? 0.95 : cam.span < 36 ? 0.96 : 0.9) ||
       (Math.abs(cam.x - old.x) * w) / cam.span > (layer.width * scale - w) * 0.49 ||
       (Math.abs(cam.y - old.y) * w) / (cos * cam.span) > (layer.height * scale - h) * 0.49
     )

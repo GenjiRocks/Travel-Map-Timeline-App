@@ -120,7 +120,7 @@ export default function Editor({ project, clear }: { project: Project; clear: ()
             setLabels={setLabels}
           />
         </div>
-        <Export story={story} busy={block} />
+        <Export story={story} busy={block} setStreets={setStreets} />
       </aside>
     </main>
   )

@@ -1,4 +1,7 @@
 export const MAX_FILE_SIZE_MB = 20
+export function targetCores(max = 16) {
+  return Math.max(1, Math.min(max, Math.round((globalThis.navigator?.hardwareConcurrency || 4) * 0.8)))
+}
 export const modes = ['Walking', 'Cycling', 'Driving', 'Train', 'Flight', 'Other'] as const
 export const themes = [
   'Dark OSM',

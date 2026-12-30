@@ -38,13 +38,13 @@ export async function renderer(canvas: HTMLCanvasElement | OffscreenCanvas, stor
     c.shadowBlur = 0
   }
   const osm = s.theme === 'Dark OSM'
-  const hasRaster = Boolean(story.streets?.some((t) => t.kind === 'raster'))
+  const hasStreets = Boolean(story.streets?.length)
   const shade = c.createLinearGradient(0, 0, 0, h)
   for (const [stop, opacity] of [
-    [0, hasRaster ? 0.58 : osm ? 0.72 : 0.82],
+    [0, hasStreets ? 0.58 : osm ? 0.72 : 0.82],
     [0.24, 0.03],
     [0.66, 0.03],
-    [1, hasRaster ? 0.72 : osm ? 0.84 : 0.9],
+    [1, hasStreets ? 0.72 : osm ? 0.84 : 0.9],
   ])
     shade.addColorStop(stop, (osm ? 'rgba(14,13,12,' : 'rgba(3,9,22,') + opacity + ')')
   const plane = new Path2D(
@@ -124,7 +124,7 @@ export async function renderer(canvas: HTMLCanvasElement | OffscreenCanvas, stor
         if (rects.some(([a, b, d]) => Math.abs(tx - a) < (width + d) / 2 && Math.abs(y - b) < 30 * size))
           continue
         rects.push([tx, y, width])
-        c.globalAlpha = clamp(Math.min(x, w - x, y - h * 0.2, h * 0.735 - y) / (24 * size))
+        c.globalAlpha = clamp(Math.min(x, w - x, y - h * 0.2, h * 0.735 - y) / (40 * size))
         c.fillStyle = '#051222b8'
         c.beginPath()
         c.roundRect(tx - width / 2, y - 12 * size, width, 24 * size, 8 * size)
@@ -230,14 +230,7 @@ export async function renderer(canvas: HTMLCanvasElement | OffscreenCanvas, stor
       c.textAlign = 'center'
       c.textBaseline = 'bottom'
       c.fillStyle = '#ffffffdf'
-      c.fillText(
-        hasRaster
-          ? '© OpenStreetMap contributors'
-          : 'OpenFreeMap  © OpenMapTiles  ·  Data from OpenStreetMap',
-        w / 2,
-        h - 2 * size,
-        w * 0.93,
-      )
+      c.fillText('OpenFreeMap  © OpenMapTiles  ·  Data from OpenStreetMap', w / 2, h - 2 * size, w * 0.93)
     }
     if (s.bar) {
       const barY = story.streets?.length ? h - 16 * size : h * 0.966

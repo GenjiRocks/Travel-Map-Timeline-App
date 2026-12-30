@@ -90,7 +90,7 @@ export function animation({ trips, s, colors, labels, streets }: Story, aspect: 
     return {
       x: b.x,
       y: b.y,
-      span: Math.max(streets?.length ? 0.035 : 0.16, b.width / 0.72, (b.height * aspect) / cos / 0.57),
+      span: Math.max(streets?.length ? 0.065 : 0.16, b.width / 0.72, (b.height * aspect) / cos / 0.57),
     }
   }
   const overview = camera(globe)
@@ -119,10 +119,13 @@ export function animation({ trips, s, colors, labels, streets }: Story, aspect: 
       angle: Math.atan2((a.lat - b.lat) / cos, b.lng - a.lng),
     }
   }
+  // When a timeline has dozens/hundreds of trips, calm the zoom & blend short hops
+  // toward a steadier framing so the camera never whips or pumps between trips.
+  const density = clamp((paths.length - 8) / 60)
+  const tripCams = paths.map((a) => camera(a.box))
   function follow(i: number, f: number) {
-    const a = paths[i],
-      cam = camera(a.box)
-    const z = clamp(s.zoom * 0.34)
+    const cam = tripCams[i]
+    const z = clamp(s.zoom * (0.32 - density * 0.16))
     let x = 0,
       y = 0,
       totalW = 0
@@ -135,10 +138,11 @@ export function animation({ trips, s, colors, labels, streets }: Story, aspect: 
     }
     x /= totalW
     y /= totalW
+    const targetSpan = Math.min(overview.span, cam.span * (1.32 - z * 0.45))
     return {
       x: mix(cam.x, x, z),
       y: mix(cam.y, y, z),
-      span: Math.min(overview.span, cam.span * (1.28 - z * 0.48)),
+      span: mix(targetSpan, Math.max(targetSpan, overview.span * 0.35), density * 0.45),
     }
   }
   function step(t: number) {
@@ -157,42 +161,74 @@ export function animation({ trips, s, colors, labels, streets }: Story, aspect: 
     const f = mix(v, ease(v), clamp(s.speed - 0.5))
     return { active, i, u, move, f }
   }
-  function rawCam(t: number) {
+  function rawCam(t: number): Camera {
     const { i, u, move, f } = step(t)
     let cam = follow(i, f)
-    const intro = begin ? 1 - smoother(t / begin) : 0,
-      summary = finish < 1 ? smoother((t - finish) / 0.085) : 0
     if (i > 0 && u < move) {
       const prev = follow(i - 1, 1),
         k = smoother(u / move)
       cam = blend(prev, cam, k)
+      // Gentle zoom pull-back on long jumps, suppressed on dense city timelines.
+      const jumpArc = 0.32 * (1 - density * 0.7)
       cam.span +=
         Math.sin(Math.PI * k) *
-        0.45 *
+        jumpArc *
         Math.max(Math.abs(prev.x - cam.x), (Math.abs(prev.y - cam.y) * aspect) / cos)
     }
-    return blend(cam, overview, Math.max(intro, summary))
+    return cam
+  }
+  // Precompute a zero-phase low-pass filtered camera track in (x, y, log(span)).
+  // Averaging log(span) eliminates zoom pumping, and 3 Gaussian passes remove
+  // high-frequency shake even on 200+ trip timelines with mixed walks and drives.
+  const samples = 240
+  const trackX = new Float64Array(samples + 1)
+  const trackY = new Float64Array(samples + 1)
+  const trackLogS = new Float64Array(samples + 1)
+  for (let k = 0; k <= samples; k++) {
+    const c = rawCam(k / samples)
+    trackX[k] = c.x
+    trackY[k] = c.y
+    trackLogS[k] = Math.log(Math.max(1e-4, c.span))
+  }
+  const radius = Math.round(4 + density * 9)
+  const smoothOnce = (src: Float64Array) => {
+    const dst = new Float64Array(src.length)
+    for (let k = 0; k < src.length; k++) {
+      let sum = 0,
+        tw = 0
+      for (let d = -radius; d <= radius; d++) {
+        const idx = Math.max(0, Math.min(samples, k + d))
+        const w = Math.exp(-(d * d) / (radius * radius * 0.45 + 1))
+        sum += src[idx] * w
+        tw += w
+      }
+      dst[k] = sum / tw
+    }
+    return dst
+  }
+  let sx = trackX,
+    sy = trackY,
+    ss = trackLogS
+  for (let pass = 0; pass < 3; pass++) {
+    sx = smoothOnce(sx)
+    sy = smoothOnce(sy)
+    ss = smoothOnce(ss)
+  }
+  function sampleTrack(t: number): Camera {
+    const pos = clamp(t) * samples
+    const a = Math.min(samples - 1, Math.floor(pos))
+    const f = pos - a
+    return {
+      x: mix(sx[a], sx[a + 1], f),
+      y: mix(sy[a], sy[a + 1], f),
+      span: Math.exp(mix(ss[a], ss[a + 1], f)),
+    }
   }
   function frame(t: number) {
     const { active, i, u, move, f } = step(t)
     const intro = begin ? 1 - smoother(t / begin) : 0,
       summary = finish < 1 ? smoother((t - finish) / 0.085) : 0
-    // Smooth temporal gimbal averaging removes sudden pans and turn jerks
-    // while keeping every rendered frame deterministic for MP4 export.
-    let cx = 0,
-      cy = 0,
-      cs = 0,
-      totalW = 0
-    const dt = 0.0055
-    for (let k = -4; k <= 4; k++) {
-      const w = Math.exp(-(k * k) / 6)
-      const q = rawCam(clamp(t + k * dt))
-      cx += q.x * w
-      cy += q.y * w
-      cs += q.span * w
-      totalW += w
-    }
-    const cam: Camera = { x: cx / totalW, y: cy / totalW, span: cs / totalW }
+    const cam = blend(sampleTrack(t), overview, Math.max(intro, summary))
     return {
       cam,
       active,

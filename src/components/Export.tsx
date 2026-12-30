@@ -2,9 +2,18 @@ import { useEffect, useRef, useState } from 'react'
 import { Download, Film, LoaderCircle } from 'lucide-react'
 import { Modal } from './Modal'
 import { generate } from '../services/exportService'
+import { downloadStreets, planFullStreets, type StreetTile } from '../services/streetMap'
 import { dimensions } from '../config'
 import type { Story } from '../types'
-export function Export({ story, busy }: { story: Story; busy: (b: boolean) => void }) {
+export function Export({
+  story,
+  busy,
+  setStreets,
+}: {
+  story: Story
+  busy: (b: boolean) => void
+  setStreets?: (tiles: StreetTile[]) => void
+}) {
   const { s } = story,
     total = s.duration * s.fps
   const [open, show] = useState(false),
@@ -25,11 +34,31 @@ export function Export({ story, busy }: { story: Story; busy: (b: boolean) => vo
     busy(true)
     show(true)
     setError('')
-    setStatus({ phase: 'Checking encoder', frames: 0, eta: 0 })
-    const time = performance.now()
+    let exportStory = story
     try {
+      // If the user already opted into street detail, ensure every tile in the
+      // multi-zoom pyramid for the current trip selection is loaded before encoding.
+      const existing = story.streets ?? []
+      if (existing.length) {
+        const have = new Set(existing.map((t) => `${t.z ?? 12}/${t.x}/${t.y}`))
+        const missing = planFullStreets(story.trips, s.low).filter(
+          (t) => !have.has(`${t.z ?? 12}/${t.x}/${t.y}`),
+        )
+        if (missing.length) {
+          setStatus({ phase: `Loading map tiles (0 / ${missing.length})`, frames: 0, eta: 0 })
+          const fetched = await downloadStreets(missing, job.signal, (n) =>
+            setStatus({ phase: `Loading map tiles (${n} / ${missing.length})`, frames: 0, eta: 0 }),
+          )
+          if (job.signal.aborted) return
+          const merged = [...existing, ...fetched].sort((a, b) => (a.z ?? 12) - (b.z ?? 12))
+          setStreets?.(merged)
+          exportStory = { ...story, streets: merged }
+        }
+      }
+      setStatus({ phase: 'Checking encoder', frames: 0, eta: 0 })
+      const time = performance.now()
       const video = await generate(
-        story,
+        exportStory,
         (frames, phase) =>
           setStatus({
             frames,

@@ -123,8 +123,8 @@ details[open] > summary .arrow {
   line-height: 1.55;
   font-size: 12px;
 }
-.sectionBody > button,
-.sectionBody > div > button:not(.themes button),
+.sectionBody > button:not(.primary),
+.sectionBody > div > button:not(.themes button, .primary),
 .more summary {
   font-size: 12px;
   color: var(--aqua);
