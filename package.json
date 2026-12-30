@@ -1,0 +1,49 @@
+{
+  "name": "travel-wrapped",
+  "version": "1.0.0",
+  "description": "Private, browser-based travel video editor for Google Maps Timeline",
+  "scripts": {
+    "test": "vitest run tests/*.test.ts",
+    "build": "tsc --noEmit && vite build",
+    "dev": "vite",
+    "preview": "vite preview",
+    "e2e": "playwright test"
+  },
+  "type": "module",
+  "dependencies": {
+    "@ffmpeg/core": "^0.12.10",
+    "@ffmpeg/ffmpeg": "^0.12.15",
+    "@fontsource-variable/inter": "^6.0.1",
+    "@fontsource-variable/manrope": "^6.0.0",
+    "@streamparser/json": "^0.0.26",
+    "lucide-react": "^1.96.0",
+    "maplibre-gl": "^6.23.1",
+    "mediabunny": "^1.66.8",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "@mapbox/vector-tile": "^3.0.0",
+    "pbf": "^5.2.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "d3-geo": "^3.1.2",
+    "prettier": "^3.10.3",
+    "shapefile": "^0.6.6",
+    "sharp": "^0.35.6",
+    "tailwindcss": "^4.3.5",
+    "topojson-client": "^3.1.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2",
+    "world-atlas": "^2.0.2"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "private": true
+}

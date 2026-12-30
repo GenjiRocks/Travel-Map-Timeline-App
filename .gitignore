@@ -1,0 +1,86 @@
+# Dependencies, builds and tool caches
+node_modules/
+dist/
+dist-ssr/
+build/
+.vite/
+.vite-temp/
+.cache/
+.npm/
+.eslintcache
+*.tsbuildinfo
+*.log
+*.log.*
+
+# Local deployment settings and credentials
+.vercel/
+.env*
+!/.env.example
+.npmrc
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Test runs, browser traces and coverage
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+playwright/.auth/
+coverage/
+.nyc_output/
+*.har
+
+# Private Timeline files can have any name. Allow only known project JSON.
+*.[Jj][Ss][Oo][Nn]
+!/package.json
+!/package-lock.json
+!/vercel.json
+!/tsconfig.json
+!/public/maps/world.json
+
+# Personal data, location archives and raw map inputs
+private/
+uploads/
+exports/
+references/
+[Tt]akeout/
+*.[Gg][Ee][Oo][Jj][Ss][Oo][Nn]
+*.[Gg][Pp][Xx]
+*.[Kk][Mm][Ll]
+*.[Kk][Mm][Zz]
+*.[Zz][Ii][Pp]
+*.7z
+*.gz
+!/public/maps/cities.gz
+!/public/maps/landmarks.gz
+!/public/maps/lines.gz
+!/public/maps/detail.gz
+*.shp
+*.shx
+*.dbf
+*.prj
+*.tif
+*.tiff
+
+# Rendered videos and private video references
+*.[Mm][Pp]4
+*.[Mm]4[Vv]
+*.[Mm][Oo][Vv]
+*.[Ww][Ee][Bb][Mm]
+*.[Mm][Kk][Vv]
+*.[Aa][Vv][Ii]
+
+# Editor, operating system and temporary files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+*~
+*.tmp
+*.bak
+tmp/

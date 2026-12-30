@@ -1,0 +1,442 @@
+@import 'tailwindcss';
+@font-face {
+  font-family: Inter;
+  src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Manrope;
+  src: url('@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2');
+  font-weight: 200 800;
+  font-display: swap;
+}
+:root {
+  color-scheme: dark;
+  --aqua: #42ebe1;
+  --muted: #9faec2;
+  --line: #253548;
+  --base: #060e1b;
+  font:
+    15px Inter,
+    system-ui,
+    sans-serif;
+  background: var(--base);
+  color: #f7fafc;
+}
+button,
+a,
+summary {
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    background-color 0.2s,
+    filter 0.2s,
+    transform 0.2s;
+}
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  font-weight: 600;
+}
+button:hover,
+a:hover {
+  color: var(--aqua);
+}
+button:active {
+  transform: scale(0.98);
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.52;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--aqua);
+  outline-offset: 4px;
+}
+.landing {
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #050e1c;
+}
+.heroMap,
+.atlasBackdrop,
+.shade {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.atlasBackdrop {
+  background: url('/maps/europe.webp') 52% 55% / cover no-repeat;
+  animation: atlasDrift 32s ease-in-out infinite alternate;
+}
+@keyframes atlasDrift {
+  from {
+    transform: scale(1.06) translateX(2%);
+  }
+  to {
+    transform: scale(1.2) translateX(-4%);
+  }
+}
+.heroMap {
+  overflow: hidden;
+  z-index: -1;
+}
+.shade {
+  background:
+    linear-gradient(90deg, #060e1b 0%, #060e1bf9 25%, #060e1be8 34%, #060e1ba3 43%, #060e1b1a 60%, #060e1b14),
+    linear-gradient(0deg, #040d1bee, transparent 23%, transparent 75%, #040d1bde),
+    linear-gradient(270deg, #0610214f, transparent 20%);
+}
+header,
+footer {
+  display: flex;
+  align-items: center;
+  padding: 0 5.4vw;
+  position: relative;
+}
+header {
+  height: clamp(82px, 11vh, 120px);
+  justify-content: space-between;
+}
+.brand {
+  font: 800 23px Manrope;
+  letter-spacing: -1px;
+  gap: 10px;
+}
+.brand img {
+  width: 36px;
+}
+nav {
+  display: flex;
+  gap: 30px;
+  color: #e2eaf3;
+  font-size: 14px;
+}
+nav button {
+  font-weight: 500;
+}
+nav svg,
+.actions svg {
+  width: 19px;
+  height: 19px;
+}
+.hero {
+  margin: auto 0 auto 8.15vw;
+  width: min(39vw, 540px);
+  padding: 40px 0;
+}
+h1 {
+  font: 800 clamp(50px, 5.7vw, 100px)/1.095 Manrope;
+  word-spacing: 0.05em;
+  letter-spacing: -0.055em;
+  white-space: nowrap;
+}
+h1 span {
+  background: linear-gradient(100deg, #25d9ff, #49f8b0);
+  color: transparent;
+  background-clip: text;
+}
+.lead {
+  font-size: clamp(18px, 1.46vw, 24px);
+  line-height: 1.55;
+  color: #b7c6d8;
+  letter-spacing: -0.014em;
+  margin: 22px 0 36px;
+  max-width: 22em;
+}
+.upload {
+  border: 1.5px dashed #3d7183;
+  border-radius: 20px;
+  background: linear-gradient(115deg, #0e2131c9, #0c1a2a9e);
+  padding: clamp(21px, 2vw, 34px);
+  backdrop-filter: blur(12px);
+  max-width: 485px;
+}
+.upload.drag,
+.upload:hover {
+  border-color: #4ce4e9;
+  background-color: #112938;
+}
+.cloud {
+  display: grid;
+  place-items: center;
+  min-width: 54px;
+  height: 54px;
+  border-radius: 15px;
+  background: #113643;
+  color: #40e5ef;
+}
+.upload h2 {
+  font: 750 clamp(16px, 1.28vw, 20px) Manrope;
+  letter-spacing: -0.025em;
+}
+.upload p {
+  color: var(--muted);
+  font-size: 14px;
+  margin-top: 4px;
+}
+.actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 13px;
+  margin-top: 24px;
+}
+.primary,
+.secondary {
+  border-radius: 11px;
+  padding: 0 14px;
+  height: 49px;
+  font-size: 15px;
+  font-weight: 650;
+}
+.primary {
+  background: linear-gradient(108deg, #2ad9fc, #49f2bd);
+  color: #02141d;
+  box-shadow: 0 4px 24px #20e2dc12;
+}
+.primary:hover {
+  filter: brightness(1.1);
+  color: #02141d;
+}
+.secondary {
+  background: #192738b3;
+  border: 1px solid #354456;
+}
+.secondary:hover {
+  background: #1c3546;
+}
+.guide {
+  margin-top: 22px;
+  color: #b2c2d6;
+  font-size: 14px;
+  font-weight: 500;
+}
+.guide svg:last-child {
+  color: #7d94a6;
+}
+footer {
+  color: #8fa2b9;
+  gap: 9px;
+  min-height: 88px;
+  font-size: 13px;
+}
+footer svg {
+  color: #42d7c5;
+}
+.pause {
+  position: absolute;
+  right: 5.4vw;
+  bottom: 24px;
+  border: 1px solid #ffffff38;
+  width: 40px;
+  height: 40px;
+  border-radius: 100%;
+  background: #08152699;
+}
+.spin {
+  animation: spin 1s linear infinite;
+  color: var(--aqua);
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.processing {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+progress {
+  accent-color: var(--aqua);
+  width: 100%;
+}
+dialog {
+  margin: auto;
+  background: #0e1a29;
+  color: white;
+  border: 1px solid #26374c;
+  border-radius: 20px;
+  width: min(480px, 92vw);
+  max-height: 90dvh;
+}
+dialog::backdrop {
+  background: #020713b8;
+  backdrop-filter: blur(7px);
+}
+.modalBody {
+  display: grid;
+  gap: 16px;
+  padding: 27px;
+}
+.modalBody h2 {
+  font: 750 21px Manrope;
+  letter-spacing: -0.03em;
+}
+.modalBody h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--aqua);
+  font-weight: 600;
+}
+.modalBody h3 svg {
+  width: 18px;
+}
+.modalBody p {
+  line-height: 1.63;
+  font-size: 14px;
+  color: #b6c6da;
+}
+.modalBody a {
+  text-decoration: underline;
+}
+.note {
+  padding: 12px;
+  border-radius: 10px;
+  background: #162839;
+}
+.error {
+  color: #ffada7;
+  margin-top: 10px;
+  font-size: 14px;
+}
+@media (min-width: 1600px) {
+  .hero {
+    width: 46vw;
+  }
+  .upload {
+    max-width: 530px;
+  }
+}
+@media (max-width: 1100px) {
+  .hero {
+    margin-left: 6vw;
+    width: 42vw;
+  }
+  .actions button {
+    padding: 0 8px;
+    font-size: 14px;
+  }
+  .upload {
+    padding: 19px;
+  }
+  .cloud {
+    min-width: 44px;
+    height: 46px;
+  }
+}
+@media (max-width: 849px) {
+  .landing {
+    display: block;
+  }
+  header {
+    height: 74px;
+    padding: 0 6vw;
+  }
+  .brand {
+    font-size: 20px;
+  }
+  .brand img {
+    width: 30px;
+  }
+  nav span {
+    display: none;
+  }
+  nav {
+    gap: 16px;
+  }
+  nav button {
+    width: 28px;
+    height: 38px;
+  }
+  .hero {
+    margin: 0 auto;
+    width: 88%;
+    max-width: 490px;
+    padding: 32px 0 20px;
+  }
+  h1 {
+    font-size: clamp(40px, 11.7vw, 65px);
+  }
+  .lead {
+    font-size: 17px;
+    margin: 16px 0 24px;
+  }
+  .heroMap {
+    position: relative;
+    height: clamp(330px, 92vw, 500px);
+    margin-top: -15px;
+    order: 3;
+    overflow: hidden;
+  }
+  .landing {
+    display: flex;
+  }
+  .shade {
+    background: linear-gradient(#060e1b, transparent 25%, transparent 71%, #060e1b);
+  }
+  footer {
+    order: 4;
+    font-size: 12px;
+    min-height: 60px;
+    justify-content: center;
+  }
+  .pause {
+    bottom: 8px;
+  }
+  .guide {
+    font-size: 13px;
+    margin-top: 16px;
+  }
+  .actions {
+    gap: 10px;
+    margin-top: 19px;
+  }
+  .actions button {
+    height: 46px;
+  }
+  .upload h2 {
+    font-size: 15px;
+  }
+  .upload p {
+    font-size: 12px;
+  }
+}
+@media (max-width: 380px) {
+  .upload {
+    padding: 14px;
+  }
+  .actions button {
+    font-size: 13px;
+    gap: 5px;
+  }
+  .upload h2 {
+    font-size: 14px;
+  }
+}
+
+@media (min-width: 850px) and (max-height: 760px) {
+  .hero {
+    padding-block: 20px;
+  }
+  footer {
+    min-height: 72px;
+  }
+  .pause {
+    bottom: 16px;
+  }
+}
