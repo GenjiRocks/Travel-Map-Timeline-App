@@ -5,6 +5,10 @@ import { stats } from '../services/statistics'
 import type { Camera } from '../services/mapService'
 export const clamp = (x: number) => Math.max(0, Math.min(1, x))
 export const ease = (x: number) => clamp(x) ** 2 * (3 - 2 * clamp(x))
+const smoother = (x: number) => {
+  const c = clamp(x)
+  return c * c * c * (c * (c * 6 - 15) + 10)
+}
 const mix = (x: number, y: number, t: number) => x + (y - x) * t
 function blend(a: Camera, b: Camera, t: number) {
   return { x: mix(a.x, b.x, t), y: mix(a.y, b.y, t), span: mix(a.span, b.span, t) }
@@ -118,21 +122,26 @@ export function animation({ trips, s, colors, labels, streets }: Story, aspect: 
   function follow(i: number, f: number) {
     const a = paths[i],
       cam = camera(a.box)
-    const z = clamp(s.zoom * 0.42)
+    const z = clamp(s.zoom * 0.34)
     let x = 0,
-      y = 0
-    for (let k = -4; k <= 4; k++) {
-      const q = coord(i, f + k * 0.024)
-      x += q.x / 9
-      y += q.y / 9
+      y = 0,
+      totalW = 0
+    for (let k = -5; k <= 5; k++) {
+      const w = Math.exp(-(k * k) / 10)
+      const q = coord(i, f + k * 0.032)
+      x += q.x * w
+      y += q.y * w
+      totalW += w
     }
+    x /= totalW
+    y /= totalW
     return {
       x: mix(cam.x, x, z),
       y: mix(cam.y, y, z),
-      span: Math.min(overview.span, cam.span * (1.12 - z * 0.62)),
+      span: Math.min(overview.span, cam.span * (1.28 - z * 0.48)),
     }
   }
-  function frame(t: number) {
+  function step(t: number) {
     const pos = clamp((t - begin) / (finish - begin)) * weight
     let i = 0,
       r = paths.length - 1
@@ -143,22 +152,47 @@ export function animation({ trips, s, colors, labels, streets }: Story, aspect: 
     }
     const active = paths[i],
       u = clamp((pos - active.weight) / active.cost)
-    const move = i === 0 ? 0 : 0.14
+    const move = i === 0 ? 0 : 0.24
     const v = clamp((u - move) / (1 - move))
     const f = mix(v, ease(v), clamp(s.speed - 0.5))
+    return { active, i, u, move, f }
+  }
+  function rawCam(t: number) {
+    const { i, u, move, f } = step(t)
     let cam = follow(i, f)
-    const intro = begin ? 1 - ease(t / begin) : 0,
-      summary = finish < 1 ? ease((t - finish) / 0.073) : 0
+    const intro = begin ? 1 - smoother(t / begin) : 0,
+      summary = finish < 1 ? smoother((t - finish) / 0.085) : 0
     if (i > 0 && u < move) {
       const prev = follow(i - 1, 1),
-        k = ease(u / move)
+        k = smoother(u / move)
       cam = blend(prev, cam, k)
       cam.span +=
         Math.sin(Math.PI * k) *
-        0.75 *
+        0.45 *
         Math.max(Math.abs(prev.x - cam.x), (Math.abs(prev.y - cam.y) * aspect) / cos)
     }
-    cam = blend(cam, overview, Math.max(intro, summary))
+    return blend(cam, overview, Math.max(intro, summary))
+  }
+  function frame(t: number) {
+    const { active, i, u, move, f } = step(t)
+    const intro = begin ? 1 - smoother(t / begin) : 0,
+      summary = finish < 1 ? smoother((t - finish) / 0.085) : 0
+    // Smooth temporal gimbal averaging removes sudden pans and turn jerks
+    // while keeping every rendered frame deterministic for MP4 export.
+    let cx = 0,
+      cy = 0,
+      cs = 0,
+      totalW = 0
+    const dt = 0.0055
+    for (let k = -4; k <= 4; k++) {
+      const w = Math.exp(-(k * k) / 6)
+      const q = rawCam(clamp(t + k * dt))
+      cx += q.x * w
+      cy += q.y * w
+      cs += q.span * w
+      totalW += w
+    }
+    const cam: Camera = { x: cx / totalW, y: cy / totalW, span: cs / totalW }
     return {
       cam,
       active,
@@ -168,7 +202,7 @@ export function animation({ trips, s, colors, labels, streets }: Story, aspect: 
       intro,
       summary,
       count: active.total + active.distance * f,
-      transition: move ? ease(u / move) : 1,
+      transition: move ? smoother(u / move) : 1,
     }
   }
   return { frame, cos, paths, totals, places: [...places.values()].sort((a, b) => b.pop - a.pop) }

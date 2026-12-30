@@ -1,6 +1,7 @@
 export const MAX_FILE_SIZE_MB = 20
 export const modes = ['Walking', 'Cycling', 'Driving', 'Train', 'Flight', 'Other'] as const
 export const themes = [
+  'Dark OSM',
   'Cinematic Dark',
   'Dark Terrain',
   'Satellite-style',
@@ -45,8 +46,8 @@ export const defaults = {
   width: 4,
   glow: 12,
   theme: themes[0],
-  zoom: 1,
-  speed: 1,
+  zoom: 0.65,
+  speed: 0.7,
   marker: 'Auto',
   unit: 'km',
   distance: true,

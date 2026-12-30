@@ -102,6 +102,7 @@ export function SettingsPanel({
               <div
                 style={{
                   filter: [
+                    'grayscale(.72) brightness(.58) contrast(1.18) sepia(.18)',
                     'none',
                     'hue-rotate(-35deg) saturate(.72)',
                     'brightness(1.48) hue-rotate(-45deg)',

@@ -47,29 +47,29 @@ export default function ZoneMap({
             routes: { type: 'geojson', data: { type: 'FeatureCollection', features }, lineMetrics: true },
           },
           layers: [
-            { id: 'sea', type: 'background', paint: { 'background-color': '#071729' } },
+            { id: 'sea', type: 'background', paint: { 'background-color': '#14293a' } },
             {
               id: 'land',
               type: 'fill',
               source: 'earth',
-              paint: { 'fill-color': '#244556', 'fill-outline-color': '#589398' },
+              paint: { 'fill-color': '#1e1d1a', 'fill-outline-color': '#b07ea8' },
             },
             {
               id: 'trails',
               type: 'line',
               source: 'routes',
-              paint: { 'line-width': 4, 'line-color': '#157c89' },
+              paint: { 'line-width': 4, 'line-color': '#9c5c19' },
             },
             {
               id: 'highlight',
               type: 'line',
               source: 'routes',
-              paint: { 'line-width': 2, 'line-color': '#65ffda' },
+              paint: { 'line-width': 2.2, 'line-color': '#e8941c' },
             },
           ],
         },
       })
-      const marker = new Marker({ color: '#28ece0' }).setLngLat([center.lng, center.lat]).addTo(map)
+      const marker = new Marker({ color: '#e8941c' }).setLngLat([center.lng, center.lat]).addTo(map)
       const current = map
       if (!bounds.isEmpty()) current.fitBounds(bounds, { padding: 32, duration: 0, maxZoom: 14 })
       map.on('load', async () => {
@@ -86,7 +86,7 @@ export default function ZoneMap({
                 current.setPaintProperty('highlight', 'line-gradient', [
                   'step',
                   ['line-progress'],
-                  '#41f5d0',
+                  '#f4b042',
                   (time % 4500) / 4500,
                   'rgba(0,0,0,0)',
                 ])

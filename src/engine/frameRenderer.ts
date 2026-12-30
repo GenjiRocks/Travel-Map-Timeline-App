@@ -37,14 +37,16 @@ export async function renderer(canvas: HTMLCanvasElement | OffscreenCanvas, stor
     c.fillText(text, x, y, limit)
     c.shadowBlur = 0
   }
+  const osm = s.theme === 'Dark OSM'
+  const hasRaster = Boolean(story.streets?.some((t) => t.kind === 'raster'))
   const shade = c.createLinearGradient(0, 0, 0, h)
   for (const [stop, opacity] of [
-    [0, 0.82],
-    [0.25, 0.05],
-    [0.65, 0.05],
-    [1, 0.9],
+    [0, hasRaster ? 0.58 : osm ? 0.72 : 0.82],
+    [0.24, 0.03],
+    [0.66, 0.03],
+    [1, hasRaster ? 0.72 : osm ? 0.84 : 0.9],
   ])
-    shade.addColorStop(stop, 'rgba(3,9,22,' + opacity + ')')
+    shade.addColorStop(stop, (osm ? 'rgba(14,13,12,' : 'rgba(3,9,22,') + opacity + ')')
   const plane = new Path2D(
     'M 17 0 Q 16 -3 10 -3 L 4 -3 L -5 -15 L -8 -15 L -4 -3 L -11 -2 L -15 -6 L -17 -6 L -15 0 L -17 6 L -15 6 L -11 2 L -4 3 L -8 15 L -5 15 L 4 3 L 10 3 Q 16 3 17 0',
   )
@@ -228,7 +230,14 @@ export async function renderer(canvas: HTMLCanvasElement | OffscreenCanvas, stor
       c.textAlign = 'center'
       c.textBaseline = 'bottom'
       c.fillStyle = '#ffffffdf'
-      c.fillText('OpenFreeMap  © OpenMapTiles  ·  Data from OpenStreetMap', w / 2, h - 2 * size, w * 0.93)
+      c.fillText(
+        hasRaster
+          ? '© OpenStreetMap contributors'
+          : 'OpenFreeMap  © OpenMapTiles  ·  Data from OpenStreetMap',
+        w / 2,
+        h - 2 * size,
+        w * 0.93,
+      )
     }
     if (s.bar) {
       const barY = story.streets?.length ? h - 16 * size : h * 0.966

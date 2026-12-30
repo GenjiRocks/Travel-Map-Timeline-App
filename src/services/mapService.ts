@@ -7,6 +7,7 @@ export type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
 export type Camera = { x: number; y: number; span: number }
 type Tile = { x: number; y: number; lines: Path2D[] }
 const styles = [
+  ['#14293a', '#1e1d1a', '#b07ea8', '#e8941c', 'grayscale(.72) brightness(.58) contrast(1.18) sepia(.18)'],
   ['#061021', '#193447', '#426682', '#5d7a80', 'none'],
   ['#0a171c', '#25433d', '#61887d', '#8d927b', 'hue-rotate(-35deg) saturate(.72)'],
   ['#0a1c34', '#2d4a33', '#669986', '#b6ac88', 'brightness(1.48) hue-rotate(-45deg)'],
@@ -122,9 +123,11 @@ export function background(
   streets: StreetTile[] = [],
   relief: ReliefTile[] = [],
 ) {
-  const idx = themes.indexOf(theme)
+  const idx = Math.max(0, themes.indexOf(theme))
   const [sea, land, border, road, filter] = styles[idx]
-  const light = idx === 3 || idx === 5
+  const osm = idx === 0
+  const light = idx === 4 || idx === 6
+  const neon = idx === 5
   const layer =
     typeof OffscreenCanvas === 'function'
       ? new OffscreenCanvas(Math.ceil(w * 1.6), Math.ceil(h * 1.6))
@@ -181,45 +184,72 @@ export function background(
       )
       const unit = Math.min(w, h) / 540 / s
       if (vector > 0) {
-        ctx.fillStyle = light ? '#cecac3' : idx === 4 ? '#342859' : '#284858'
-        ctx.globalAlpha = vector * (0.44 + local * 0.34)
+        ctx.fillStyle = osm ? '#2a2824' : light ? '#cecac3' : neon ? '#342859' : '#284858'
+        ctx.globalAlpha = vector * (osm ? 0.55 + local * 0.25 : 0.44 + local * 0.34)
         for (const tile of lines) ctx.fill(tile.lines[5], 'evenodd')
       }
       for (const k of [0, 1, 4, 3, 6, 2]) {
         if ((k === 6 && !vector) || (k >= 2 && span > (k === 2 ? 40 : 26))) continue
-        const width = k === 6 ? 1.05 : k === 2 ? 1.8 : 1.3
-        ctx.lineWidth = unit * (local * width + (1 - local) * (k === 6 ? 0.65 : k === 2 ? 1.02 : 1.1))
+        const width = k === 6 ? (osm ? 1.1 : 1.05) : k === 2 ? (osm ? 2.15 : 1.8) : k === 4 && osm ? 1.15 : 1.3
+        ctx.lineWidth =
+          unit * (local * width + (1 - local) * (k === 6 ? 0.65 : k === 2 ? (osm ? 1.25 : 1.02) : 1.1))
+        if (osm && (k === 1 || k === 4)) {
+          ctx.setLineDash([unit * 5.5, unit * 2.8, unit * 1.4, unit * 2.8])
+        } else {
+          ctx.setLineDash([])
+        }
         ctx.strokeStyle =
           k === 6
-            ? light
-              ? '#ffffff'
-              : idx === 4
-                ? '#7054af'
-                : '#607f8d'
+            ? osm
+              ? '#785028'
+              : light
+                ? '#ffffff'
+                : neon
+                  ? '#7054af'
+                  : '#607f8d'
             : k === 2
-              ? vector
-                ? light
-                  ? '#d1a45d'
-                  : idx === 4
-                    ? '#bc8bf1'
-                    : '#c2a271'
-                : road
+              ? osm
+                ? '#e8941c'
+                : vector
+                  ? light
+                    ? '#d1a45d'
+                    : neon
+                      ? '#bc8bf1'
+                      : '#c2a271'
+                  : road
               : k === 3
-                ? '#277fa2'
-                : border
+                ? osm
+                  ? '#27719c'
+                  : '#277fa2'
+                : k === 4 && osm
+                  ? '#a87aa2'
+                  : border
         ctx.globalAlpha =
           k === 6
-            ? vector * (0.38 + 0.34 * local)
+            ? vector * (osm ? 0.62 + 0.28 * local : 0.38 + 0.34 * local)
             : k >= 2
-              ? Math.min(0.8, 0.035 + 1.4 / span + 0.22 * vector)
-              : 0.76
+              ? osm && k === 2
+                ? Math.min(0.95, 0.28 + 1.6 / span + 0.28 * vector)
+                : Math.min(0.82, 0.05 + 1.4 / span + 0.22 * vector)
+              : osm
+                ? 0.78
+                : 0.76
+        if (osm && k === 2 && local > 0.05) {
+          ctx.save()
+          ctx.strokeStyle = '#141210'
+          ctx.lineWidth = unit * (local * 3.5 + (1 - local) * 2.1)
+          ctx.globalAlpha = vector * (0.55 + local * 0.35)
+          for (const tile of lines) ctx.stroke(tile.lines[k])
+          ctx.restore()
+        }
         for (const tile of lines) ctx.stroke(tile.lines[k])
       }
+      ctx.setLineDash([])
       ctx.globalAlpha = 1
       if (vector > 0 && local < 1) {
         ctx.save()
         ctx.globalAlpha = vector * (1 - local)
-        ctx.fillStyle = light ? '#857457' : idx === 4 ? '#ff94f7' : '#ffe2ab'
+        ctx.fillStyle = osm ? '#f0e9d8' : light ? '#857457' : neon ? '#ff94f7' : '#ffe2ab'
         for (const tile of lines) {
           const a = atlas.lights.get((tile.x / 5) * 100 + tile.y / 5)
           if (!a) continue
@@ -228,12 +258,12 @@ export function background(
               lat = a[i + 1],
               pop = a[i + 2]
             if (pop < span * 900 || Math.abs(lon - center) > l || Math.abs(lat - y) > r) continue
-            const radius = Math.min(2.6, 0.6 + Math.sqrt(pop / 300000))
-            ctx.globalAlpha = vector * (1 - local) * 0.88
+            const radius = Math.min(osm ? 1.8 : 2.6, 0.55 + Math.sqrt(pop / 300000))
+            ctx.globalAlpha = vector * (1 - local) * (osm ? 0.65 : 0.88)
             ctx.beginPath()
             ctx.arc(lon, -lat, radius * unit, 0, 2 * Math.PI)
             ctx.fill()
-            if (radius > 1.25) {
+            if (!osm && radius > 1.25) {
               ctx.globalAlpha *= 0.17
               ctx.beginPath()
               ctx.arc(lon, -lat, 3 * radius * unit, 0, 2 * Math.PI)
@@ -243,7 +273,7 @@ export function background(
         }
         ctx.restore()
       }
-      if (streets.length && span < 1.2) {
+      if (streets.length && span < 2.5) {
         drawStreets(ctx, streets, center, y, l, r, unit, idx, land, sea)
       }
     }
