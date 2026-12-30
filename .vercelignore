@@ -1,0 +1,13 @@
+node_modules
+dist
+private
+test-results
+playwright-report
+*.mp4
+*.MP4
+*.webm
+*.mov
+*.zip
+**/[Tt]imeline*.json
+**/[Ll]ocation*[Hh]istory*.json
+.env*
